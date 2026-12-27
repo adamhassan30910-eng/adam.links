@@ -900,17 +900,14 @@ body.dark[dir="rtl"] .brand-strip-head:after{background:linear-gradient(270deg,#
 }
 
 /* ===== Ask Me / اسألني — Instagram call-to-action ===== */
-.ask-card{border:1px solid var(--line);border-radius:16px;padding:19px;margin:12px 0;background:rgba(255,254,250,.72);display:flex;flex-direction:column;gap:13px}
-.ask-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--white);text-decoration:none;color:var(--ink);transition:border-color .25s ease,transform .25s ease}
-.ask-row:hover{border-color:var(--red);transform:translateY(-1px)}
-.ask-arrow{margin-inline-start:auto;color:var(--muted);font-size:15px}
-.ask-cta{align-self:flex-start;margin-top:0;font-size:13.5px}
-.ask-follow{margin:0;font-size:12px;color:var(--muted);line-height:1.7}
-body.dark .ask-card{background:#211f1a;border-color:#4b4333;color:#f3eee3}
-body.dark .ask-row{background:#1b1a17;border-color:#4b4333;color:#f3eee3}
-@media(max-width:520px){
-  .ask-card{padding:16px;border-radius:14px}
-  .ask-cta{width:100%;justify-content:center}
+.ask-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:6px;padding:14px 26px;font-size:14.5px}
+/* keep the API-fed featured video title to two lines so the card spacing stays tight */
+#featuredTitle{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){
+  .ask-cta{width:100%;padding:15px 18px;font-size:14px}
+  /* five tabs on one clean row instead of wrapping */
+  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;margin:24px 0 22px;padding:0}
+  .tab{padding:10px 2px;font-size:11.5px;line-height:1.25;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 </style>
 </head>
@@ -1042,16 +1039,8 @@ body.dark .ask-row{background:#1b1a17;border-color:#4b4333;color:#f3eee3}
 
   <section class="panel" id="ask">
     <div class="section-head"><h2>Ask Me</h2><span class="eyebrow">VIDEO IDEAS</span></div>
-    <p class="note">Got a video idea you want to see on A Hardware? Send it to me on Instagram and I'll reply.</p>
-    <div class="ask-card">
-      <a class="ask-row" href="https://www.instagram.com/adam.hassan.x?evlk=MW81OHBtaWtycDU1Zw==" target="_blank" rel="noopener noreferrer" aria-label="Adam Hassan on Instagram">
-        <span class="link-icon brand-icon instagram-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igAskGradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".48" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect x="2.7" y="2.7" width="18.6" height="18.6" rx="5.4" fill="none" stroke="url(#igAskGradient)" stroke-width="2.1"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="url(#igAskGradient)" stroke-width="2.1"/><circle cx="17.5" cy="6.5" r="1.4" fill="#D62976"/></svg></span>
-        <span class="link-copy"><b>Instagram</b><small>@adam.hassan.x · send me your idea</small></span>
-        <span class="ask-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="cta ask-cta" href="https://www.instagram.com/adam.hassan.x?evlk=MW81OHBtaWtycDU1Zw==" target="_blank" rel="noopener noreferrer">Send the idea on Instagram</a>
-      <p class="ask-follow">Follow me there too, so no new video passes you by.</p>
-    </div>
+    <p class="note">Got an idea, or a hardware question you want to ask me? Send me a message and I'll reply.</p>
+    <a class="cta ask-cta" href="https://www.instagram.com/adam.hassan.x?evlk=MW81OHBtaWtycDU1Zw==" target="_blank" rel="noopener noreferrer">Message me on Instagram</a>
   </section>
 
   <section class="panel" id="qr">
@@ -1536,7 +1525,13 @@ if (youtubeDropdown) {
 }
 
 const siteHeader = document.getElementById('siteHeader');
-function updateHeader(){siteHeader.classList.toggle('scrolled',window.scrollY>150);}
+function updateHeader(){
+  /* show the small header name (and its solid background) only once the big name has scrolled away,
+     so the two names never sit on top of each other */
+  const bigName = document.querySelector('.profile h1');
+  const passed = bigName ? bigName.getBoundingClientRect().bottom < siteHeader.offsetHeight + 12 : window.scrollY > 150;
+  siteHeader.classList.toggle('scrolled', passed);
+}
 window.addEventListener('scroll',updateHeader,{passive:true});
 updateHeader();
 function activate(id){
@@ -1634,10 +1629,8 @@ const translations = {
   "Made for":"صُنع لـ",
   "Ask Me":"اسألني",
   "VIDEO IDEAS":"أفكار فيديو",
-  "Got a video idea you want to see on A Hardware? Send it to me on Instagram and I'll reply.":"عندك فكرة فيديو نفسك تشوفها على A Hardware؟ ابعتلي رسالة على الإنستجرام وهرد عليك.",
-  "@adam.hassan.x · send me your idea":"@adam.hassan.x · ابعتلي فكرتك",
-  "Send the idea on Instagram":"ابعت الفكرة على الإنستجرام",
-  "Follow me there too, so no new video passes you by.":"وتابعني هناك كمان عشان ميفوتكش أي فيديو جديد."
+  "Got an idea, or a hardware question you want to ask me? Send me a message and I'll reply.":"لو عندك أي فكرة أو عايز تسألني على أي سؤال في مجال الهاردوير، ابعت لي رسالة وهرد عليك",
+  "Message me on Instagram":"ابعت رسالة على الإنستجرام"
 };
 const attributeTranslations = {
   "Back to top":"العودة إلى الأعلى",
@@ -1656,8 +1649,7 @@ const attributeTranslations = {
   "Copy business email address":"نسخ بريد العمل الإلكتروني",
   "Adam Hassan profile photo":"صورة آدم حسن الشخصية",
   "A Hardware — latest video":"أحدث فيديو لـ A Hardware",
-  "QR code that opens Adam Hassan's links page":"كود QR يفتح صفحة روابط آدم حسن",
-  "Adam Hassan on Instagram":"آدم حسن على الإنستجرام"
+  "QR code that opens Adam Hassan's links page":"كود QR يفتح صفحة روابط آدم حسن"
 };
 let currentLang = 'en';
 const originalTextNodes = new WeakMap();
