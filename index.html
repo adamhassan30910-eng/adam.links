@@ -1545,7 +1545,10 @@ function updateHeader(){
   const bigName = document.querySelector('.profile h1');
   const gone = bigName ? bigName.getBoundingClientRect().bottom < 4 : window.scrollY > 150;
   const y = Math.max(window.scrollY || 0, (document.scrollingElement && document.scrollingElement.scrollTop) || 0);
-  siteHeader.classList.toggle('pinned', y > 6);
+  /* solid bar only once the profile photo has passed the header, so it never slices the photo */
+  const avatar = document.querySelector('.profile-avatar');
+  const photoGone = avatar ? avatar.getBoundingClientRect().bottom < siteHeader.offsetHeight : y > 6;
+  siteHeader.classList.toggle('pinned', photoGone);
   siteHeader.classList.toggle('scrolled', gone);
 }
 /* catch scrolling from the window and from any inner scroller */
