@@ -1102,9 +1102,8 @@ body.dark .topline.shown{box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .link-row,.business-card,.feature,.cta,.social,.business-subtab,.tool-btn,.tab,.video-card,.qr-tile{transition-property:transform,background-color,border-color,color,opacity!important}
 .link-row:hover,.business-card:hover,.feature:hover,.cta:hover{box-shadow:none}
 
-/* featured card: no dark wash over the photo, quieter title, readable text on its own */
-.feature-video-link:after{display:none!important}
-.feature-video-link .feature-content{text-shadow:0 1px 0 rgba(0,0,0,.3);left:14px;right:14px;bottom:12px;padding-top:9px;padding-bottom:9px;padding-left:12px;border-radius:12px;background:rgba(12,11,9,.34)}
+/* featured card: gradient back over the photo, plain title text, no backdrop */
+.feature-video-link .feature-content{text-shadow:0 1px 0 rgba(0,0,0,.3)}
 #featuredTitle{font-size:1.15rem;color:#fff;font-weight:500}
 @media(min-width:620px){#featuredTitle{font-size:clamp(19px,1.95vw,27px)}}
 @media(min-width:1440px){#featuredTitle{font-size:clamp(23px,2vw,32px)}}
@@ -1166,7 +1165,7 @@ body.dark .video-title{color:#f7f2e8}
            alt="A Hardware — latest video"
            loading="lazy">
       <span class="feature-play" aria-hidden="true">▶</span>
-      <span class="feature-content"><small>FEATURED VIDEO</small><strong id="featuredTitle">ليش في كيبوردات كتيير غاليه؟!🔥</strong><span>Watch on YouTube ↗</span></span>
+      <span class="feature-content"><small>LATEST VIDEO</small><strong id="featuredTitle">ليش في كيبوردات كتيير غاليه؟!🔥</strong><span>Watch on YouTube ↗</span></span>
     </a>
     <div class="section-head"><h2>Find me online</h2><span class="eyebrow">MY PLATFORMS</span></div>
     <div class="link-list">
@@ -1781,7 +1780,7 @@ const translations = {
   "Adam Hassan":"آدم حسن",
   "About My Work":"نبذة عن عملي",
   "I’m Adam Hassan, founder of A Hardware. I make Arabic-language hardware and PC content for viewers in Egypt and the Middle East: product reviews, hands-on showcases and brand features.":"أنا آدم حسن، مؤسس A Hardware. بقدّم محتوى عربي عن الهاردوير والكمبيوتر لجمهور في مصر والشرق الأوسط: مراجعات منتجات وتجارب عملية وعروض بالتعاون مع العلامات التجارية.",
-  "FEATURED VIDEO":"فيديو مميز",
+  "LATEST VIDEO":"أحدث فيديو",
   "Discover the World of Tech":"اكتشف عالم التكنولوجيا",
   "Watch on YouTube ↗":"شاهد على يوتيوب ↗",
 
