@@ -1101,6 +1101,13 @@ body.dark .topline.shown{box-shadow:0 6px 18px rgba(0,0,0,.3)}
 @media(max-width:999px){.topline.shown{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}}
 .link-row,.business-card,.feature,.cta,.social,.business-subtab,.tool-btn,.tab,.video-card,.qr-tile{transition-property:transform,background-color,border-color,color,opacity!important}
 .link-row:hover,.business-card:hover,.feature:hover,.cta:hover{box-shadow:none}
+
+/* featured card: no dark wash over the photo, quieter title, readable text on its own */
+.feature-video-link:after{display:none!important}
+.feature-video-link .feature-content{text-shadow:0 1px 4px rgba(0,0,0,.72),0 0 10px rgba(0,0,0,.45)}
+#featuredTitle{font-size:1.05rem}
+@media(min-width:620px){#featuredTitle{font-size:clamp(17px,1.8vw,25px)}}
+@media(min-width:1440px){#featuredTitle{font-size:clamp(21px,1.9vw,30px)}}
 </style>
 </head>
 <body>
