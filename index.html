@@ -939,10 +939,15 @@ body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(65,65,65,.
 }
 
 /* header: a real sticky bar that never lets content bleed through */
-.topline{position:sticky;transition:background-color .24s cubic-bezier(.4,0,.2,1),border-color .24s cubic-bezier(.4,0,.2,1),box-shadow .28s cubic-bezier(.4,0,.2,1)}
+.topline{position:sticky;transition:translate .28s cubic-bezier(.4,0,.2,1),background-color .24s cubic-bezier(.4,0,.2,1),border-color .24s cubic-bezier(.4,0,.2,1),box-shadow .28s cubic-bezier(.4,0,.2,1)}
 .topline.pinned{pointer-events:auto;background:#fdfcf9;border-bottom-color:rgba(220,220,220,.7);box-shadow:0 10px 30px rgba(60,45,20,.07)}
 body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(184,135,45,.24);box-shadow:0 10px 30px rgba(0,0,0,.34)}
-@media(max-width:999px){.topline{position:sticky}.topline .scroll-name{display:block;font-size:15px}}
+@media(max-width:999px){
+  .topline{position:sticky}
+  .topline .scroll-name{display:block;font-size:15px}
+  /* the bar gets out of the way while you read down, and comes straight back when you scroll up */
+  .topline.head-hidden{translate:0 -105%;pointer-events:none;box-shadow:none}
+}
 </style>
 </head>
 <body>
@@ -1559,20 +1564,32 @@ if (youtubeDropdown) {
 }
 
 const siteHeader = document.getElementById('siteHeader');
-let headerFrame = 0;
+let headerFrame = 0, lastHeaderY = 0, headerHidden = false;
 function updateHeader(){
   /* one layout read per frame, so scrolling stays smooth on phones */
   if(headerFrame) return;
   headerFrame = window.requestAnimationFrame(function(){
     headerFrame = 0;
-    const bigName = document.querySelector('.profile h1');
-    const gone = bigName ? bigName.getBoundingClientRect().bottom < 4 : window.scrollY > 150;
     const y = Math.max(window.scrollY || 0, (document.scrollingElement && document.scrollingElement.scrollTop) || 0);
+    const bigName = document.querySelector('.profile h1');
+    const gone = bigName ? bigName.getBoundingClientRect().bottom < 4 : y > 150;
     /* the bar turns fully solid the moment anything can slide behind it, so no content
        ever shows through behind the language and theme buttons; the small name still
        waits until the big name has left the screen */
     siteHeader.classList.toggle('pinned', y > 2);
     siteHeader.classList.toggle('scrolled', gone);
+    /* phones: the bar slides away while you read down the page and comes straight back
+       when you scroll up, so it never sits on top of the photo or a video card */
+    if(window.innerWidth < 1000){
+      if(y < 60) headerHidden = false;
+      else if(y > lastHeaderY + 6) headerHidden = true;
+      else if(y < lastHeaderY - 6) headerHidden = false;
+      siteHeader.classList.toggle('head-hidden', headerHidden);
+    } else if(headerHidden){
+      headerHidden = false;
+      siteHeader.classList.remove('head-hidden');
+    }
+    lastHeaderY = y;
   });
 }
 /* catch scrolling from the window and from any inner scroller */
