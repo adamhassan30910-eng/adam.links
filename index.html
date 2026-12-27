@@ -903,6 +903,9 @@ body.dark[dir="rtl"] .brand-strip-head:after{background:linear-gradient(270deg,#
 .ask-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:6px;padding:14px 26px;font-size:14.5px}
 /* keep the API-fed featured video title to two lines so the card spacing stays tight */
 #featuredTitle{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-overflow:ellipsis}
+/* header: solid as soon as the page scrolls, name only after the big name is gone */
+.topline.pinned{background:rgba(253,252,249,.96);border-bottom-color:rgba(220,220,220,.7);box-shadow:0 8px 28px rgba(0,0,0,.045)}
+body.dark .topline.pinned{background:rgba(25,24,21,.96);border-bottom-color:rgba(65,65,65,.75)}
 @media(max-width:560px){
   .ask-cta{width:100%;padding:15px 18px;font-size:14px}
   /* five tabs on one clean row instead of wrapping */
@@ -1526,11 +1529,12 @@ if (youtubeDropdown) {
 
 const siteHeader = document.getElementById('siteHeader');
 function updateHeader(){
-  /* show the small header name (and its solid background) only once the big name has scrolled away,
-     so the two names never sit on top of each other */
+  /* solid header bar as soon as the page scrolls, and the small header name only once the big name
+     has scrolled completely out of view, so the two names can never sit on top of each other */
   const bigName = document.querySelector('.profile h1');
-  const passed = bigName ? bigName.getBoundingClientRect().bottom < siteHeader.offsetHeight + 12 : window.scrollY > 150;
-  siteHeader.classList.toggle('scrolled', passed);
+  const gone = bigName ? bigName.getBoundingClientRect().bottom < 4 : window.scrollY > 150;
+  siteHeader.classList.toggle('pinned', window.scrollY > 6);
+  siteHeader.classList.toggle('scrolled', gone);
 }
 window.addEventListener('scroll',updateHeader,{passive:true});
 updateHeader();
