@@ -909,6 +909,14 @@ body.dark[dir="rtl"] .brand-strip-head:after{background:linear-gradient(270deg,#
 /* header: solid as soon as the page scrolls, name only after the big name is gone */
 .topline.pinned{background:#fdfcf9;border-bottom-color:rgba(220,220,220,.7);box-shadow:0 8px 28px rgba(0,0,0,.045)}
 body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(65,65,65,.75)}
+/* chevron: one clean rotation, no wobble */
+.youtube-chevron{display:inline-block;line-height:1;transform-origin:50% 50%;transition:transform .3s cubic-bezier(.4,0,.2,1),color .25s ease}
+@media(min-width:1000px){
+  /* desktop: the channel list floats, so opening it never shifts the two-column list */
+  .youtube-dropdown{position:relative}
+  .youtube-channel-menu{position:absolute;top:100%;left:0;right:0;z-index:30;background:var(--white);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.12);padding:8px;margin-top:6px}
+  body.dark .youtube-channel-menu{background:#211f1a;border-color:#4b4333}
+}
 @media(max-width:560px){
   .ask-cta{width:100%;padding:15px 18px;font-size:14px}
   /* five tabs on one clean row instead of wrapping */
@@ -1536,9 +1544,13 @@ function updateHeader(){
      has scrolled completely out of view, so the two names can never sit on top of each other */
   const bigName = document.querySelector('.profile h1');
   const gone = bigName ? bigName.getBoundingClientRect().bottom < 4 : window.scrollY > 150;
-  siteHeader.classList.toggle('pinned', window.scrollY > 6);
+  const y = Math.max(window.scrollY || 0, (document.scrollingElement && document.scrollingElement.scrollTop) || 0);
+  siteHeader.classList.toggle('pinned', y > 6);
   siteHeader.classList.toggle('scrolled', gone);
 }
+/* catch scrolling from the window and from any inner scroller */
+document.addEventListener('scroll', updateHeader, {capture:true, passive:true});
+window.addEventListener('resize', updateHeader, {passive:true});
 window.addEventListener('scroll',updateHeader,{passive:true});
 updateHeader();
 function activate(id){
