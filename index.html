@@ -940,15 +940,21 @@ body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(65,65,65,.
   .tab{padding:10px 2px;font-size:11.5px;line-height:1.25;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 
-/* header: a real sticky bar that never lets content bleed through */
-.topline{position:sticky;transition:translate .28s cubic-bezier(.4,0,.2,1),background-color .24s cubic-bezier(.4,0,.2,1),border-color .24s cubic-bezier(.4,0,.2,1),box-shadow .28s cubic-bezier(.4,0,.2,1)}
-.topline.pinned{pointer-events:auto;background:#fdfcf9;border-bottom-color:rgba(220,220,220,.7);box-shadow:0 10px 30px rgba(60,45,20,.07)}
-body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(184,135,45,.24);box-shadow:0 10px 30px rgba(0,0,0,.34)}
+/* header: not on the page at the very top; it slides in as you scroll, frosted glass */
+.topline{position:sticky;opacity:0;translate:0 -100%;pointer-events:none;background:transparent;border-bottom-color:transparent;box-shadow:none;transition:opacity .2s ease,translate .3s cubic-bezier(.4,0,.2,1),background-color .28s ease,border-color .28s ease,box-shadow .28s ease}
+.topline.shown{opacity:1;translate:0 0;pointer-events:auto;background:rgba(253,252,249,.78);border-bottom-color:rgba(220,220,220,.65);box-shadow:0 8px 26px rgba(60,45,20,.07);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%)}
+body.dark .topline.shown{background:rgba(25,24,21,.74);border-bottom-color:rgba(184,135,45,.22);box-shadow:0 8px 26px rgba(0,0,0,.35)}
+.topline.shown .scroll-name{opacity:1;transform:none;pointer-events:auto}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .topline.shown{background:rgba(253,252,249,.97)}
+  body.dark .topline.shown{background:rgba(25,24,21,.97)}
+}
 @media(max-width:999px){
   .topline{position:sticky}
   .topline .scroll-name{display:block;font-size:15px}
-  /* the bar gets out of the way while you read down, and comes straight back when you scroll up */
-  .topline.head-hidden{translate:0 -105%;pointer-events:none;box-shadow:none}
+  /* a lighter blur on phones keeps the glass look without costing frames */
+  .topline.shown{backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%);background:rgba(253,252,249,.86)}
+  body.dark .topline.shown{background:rgba(25,24,21,.84)}
 }
 </style>
 </head>
@@ -1566,32 +1572,23 @@ if (youtubeDropdown) {
 }
 
 const siteHeader = document.getElementById('siteHeader');
-let headerFrame = 0, lastHeaderY = 0, headerHidden = false;
+let headerFrame = 0;
 function updateHeader(){
   /* one layout read per frame, so scrolling stays smooth on phones */
   if(headerFrame) return;
   headerFrame = window.requestAnimationFrame(function(){
     headerFrame = 0;
     const y = Math.max(window.scrollY || 0, (document.scrollingElement && document.scrollingElement.scrollTop) || 0);
-    const bigName = document.querySelector('.profile h1');
-    const gone = bigName ? bigName.getBoundingClientRect().bottom < 4 : y > 150;
-    /* the bar turns fully solid the moment anything can slide behind it, so no content
-       ever shows through behind the language and theme buttons; the small name still
-       waits until the big name has left the screen */
-    siteHeader.classList.toggle('pinned', y > 2);
-    siteHeader.classList.toggle('scrolled', gone);
-    /* phones: the bar slides away while you read down the page and comes straight back
-       when you scroll up, so it never sits on top of the photo or a video card */
+    /* the bar is not on the page at the very top: it slides in once the photo has scrolled away
+       on phones, and after a short scroll on desktop */
+    let shown;
     if(window.innerWidth < 1000){
-      if(y < 60) headerHidden = false;
-      else if(y > lastHeaderY + 6) headerHidden = true;
-      else if(y < lastHeaderY - 6) headerHidden = false;
-      siteHeader.classList.toggle('head-hidden', headerHidden);
-    } else if(headerHidden){
-      headerHidden = false;
-      siteHeader.classList.remove('head-hidden');
+      const avatar = document.querySelector('.profile-avatar');
+      shown = avatar ? avatar.getBoundingClientRect().bottom < -10 : y > 120;
+    } else {
+      shown = y > 60;
     }
-    lastHeaderY = y;
+    siteHeader.classList.toggle('shown', shown);
   });
 }
 /* catch scrolling from the window and from any inner scroller */
