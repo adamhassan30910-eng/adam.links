@@ -1093,6 +1093,14 @@ a,button,.tab,.tool-btn,.link-row,.social,.feature,.cta,.business-subtab,.youtub
 /* featured card: the title sits right above the bottom edge, label close to it */
 @media(max-width:619px){.feature-video-link .feature-content{bottom:12px;gap:6px}}
 #featuredTitle{line-height:1.42}
+
+/* smoothness pass: animate only transform/opacity/colours, never shadow or blur */
+.topline{transition:background-color .24s ease,border-color .24s ease!important;will-change:auto}
+.topline.shown{box-shadow:0 6px 18px rgba(60,45,20,.06)}
+body.dark .topline.shown{box-shadow:0 6px 18px rgba(0,0,0,.3)}
+@media(max-width:999px){.topline.shown{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}}
+.link-row,.business-card,.feature,.cta,.social,.business-subtab,.tool-btn,.tab,.video-card,.qr-tile{transition-property:transform,background-color,border-color,color,opacity!important}
+.link-row:hover,.business-card:hover,.feature:hover,.cta:hover{box-shadow:none}
 </style>
 </head>
 <body>
