@@ -899,32 +899,18 @@ body.dark[dir="rtl"] .brand-strip-head:after{background:linear-gradient(270deg,#
   .footer{font-size:14px;margin-top:80px}
 }
 
-/* ===== Ask Me / اسألني — video idea section ===== */
-.ask-card,.ask-ready{border:1px solid var(--line);border-radius:16px;padding:19px;margin:12px 0;background:rgba(255,254,250,.72)}
-.ask-card{display:flex;flex-direction:column;gap:9px}
-.ask-label{font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--muted);margin-top:4px}
-.ask-input{width:100%;display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:14px;line-height:1.6;background:var(--white);color:var(--ink);resize:vertical}
-.ask-input:focus{outline:2px solid var(--red);outline-offset:2px}
-textarea.ask-input{min-height:104px}
-input.ask-input{min-height:0}
-.ask-error{margin:2px 0 0;font-size:12.5px;color:#c0392b}
-body.dark .ask-error{color:#ff9b8a}
-.ask-send{align-self:flex-start;border:0;cursor:pointer;font:inherit;font-size:13.5px;justify-content:center;margin-top:6px}
-.ask-hint{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
-.ask-ready h3{font-family:Georgia,serif;font-weight:500;font-size:19px;margin:0 0 6px;color:var(--ink)}
-.ask-ready-note{margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.7}
-.ask-out{min-height:96px;background:var(--soft)}
-.ask-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.ask-actions .cta{margin-top:0}
-.ask-ghost{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--line);color:var(--ink);padding:10px 15px;border-radius:999px;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:none}
-.ask-ghost:hover{border-color:var(--red);color:var(--red)}
-body.dark .ask-card,body.dark .ask-ready{background:#211f1a;border-color:#4b4333;color:#f3eee3}
-body.dark .ask-input{background:#1b1a17;border-color:#4b4333;color:#f3eee3}
-body.dark .ask-out{background:#242220}
+/* ===== Ask Me / اسألني — Instagram call-to-action ===== */
+.ask-card{border:1px solid var(--line);border-radius:16px;padding:19px;margin:12px 0;background:rgba(255,254,250,.72);display:flex;flex-direction:column;gap:13px}
+.ask-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--white);text-decoration:none;color:var(--ink);transition:border-color .25s ease,transform .25s ease}
+.ask-row:hover{border-color:var(--red);transform:translateY(-1px)}
+.ask-arrow{margin-inline-start:auto;color:var(--muted);font-size:15px}
+.ask-cta{align-self:flex-start;margin-top:0;font-size:13.5px}
+.ask-follow{margin:0;font-size:12px;color:var(--muted);line-height:1.7}
+body.dark .ask-card{background:#211f1a;border-color:#4b4333;color:#f3eee3}
+body.dark .ask-row{background:#1b1a17;border-color:#4b4333;color:#f3eee3}
 @media(max-width:520px){
-  .ask-card,.ask-ready{padding:16px;border-radius:14px}
-  .ask-actions{gap:8px}
-  .ask-actions .cta,.ask-ghost{width:100%;justify-content:center}
+  .ask-card{padding:16px;border-radius:14px}
+  .ask-cta{width:100%;justify-content:center}
 }
 </style>
 </head>
@@ -1056,25 +1042,15 @@ body.dark .ask-out{background:#242220}
 
   <section class="panel" id="ask">
     <div class="section-head"><h2>Ask Me</h2><span class="eyebrow">VIDEO IDEAS</span></div>
-    <p class="note">Have an idea for a video you want to see on A Hardware? Write it down here and it reaches me on Instagram.</p>
-    <form class="ask-card" id="askForm" aria-label="Video idea form" novalidate>
-      <label class="ask-label" for="askIdea">Your idea</label>
-      <textarea class="ask-input" id="askIdea" dir="auto" rows="4" maxlength="600" required></textarea>
-      <label class="ask-label" for="askName">Your name (optional)</label>
-      <input class="ask-input" id="askName" dir="auto" type="text" maxlength="40" autocomplete="name">
-      <p class="ask-error" id="askError" hidden>Write your idea first.</p>
-      <button class="cta ask-send" type="submit" id="askSend">Send the idea</button>
-      <p class="ask-hint">Your message gets copied, then you paste it into my Instagram messages.</p>
-    </form>
-    <div class="ask-ready" id="askReady" hidden>
-      <h3>Your message is ready</h3>
-      <p class="ask-ready-note">Paste it in the chat and press send.</p>
-      <textarea class="ask-input ask-out" id="askOut" dir="auto" rows="4" readonly></textarea>
-      <div class="ask-actions">
-        <a class="cta" id="askIgLink" href="https://ig.me/m/adam.hassan.x" target="_blank" rel="noopener noreferrer">Open Instagram and send</a>
-        <button class="ask-ghost" type="button" id="askCopy">Copy the message</button>
-        <a class="ask-ghost" id="askMailLink" href="mailto:adamforbusiness.a@gmail.com">Send it by email instead</a>
-      </div>
+    <p class="note">Got a video idea you want to see on A Hardware? Send it to me on Instagram and I'll reply.</p>
+    <div class="ask-card">
+      <a class="ask-row" href="https://www.instagram.com/adam.hassan.x?evlk=MW81OHBtaWtycDU1Zw==" target="_blank" rel="noopener noreferrer" aria-label="Adam Hassan on Instagram">
+        <span class="link-icon brand-icon instagram-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igAskGradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".48" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect x="2.7" y="2.7" width="18.6" height="18.6" rx="5.4" fill="none" stroke="url(#igAskGradient)" stroke-width="2.1"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="url(#igAskGradient)" stroke-width="2.1"/><circle cx="17.5" cy="6.5" r="1.4" fill="#D62976"/></svg></span>
+        <span class="link-copy"><b>Instagram</b><small>@adam.hassan.x · send me your idea</small></span>
+        <span class="ask-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="cta ask-cta" href="https://www.instagram.com/adam.hassan.x?evlk=MW81OHBtaWtycDU1Zw==" target="_blank" rel="noopener noreferrer">Send the idea on Instagram</a>
+      <p class="ask-follow">Follow me there too, so no new video passes you by.</p>
     </div>
   </section>
 
@@ -1582,7 +1558,7 @@ function showBusinessSection(id){
   window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'nearest'}),80);
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>activate(b.dataset.panel)));
-/* let a link like .../#ask open the idea form straight away */
+/* let a link like .../#ask open the Ask Me section straight away */
 (function(){
   const hash = (location.hash || "").replace("#","");
   if(hash && document.getElementById(hash) && document.getElementById(hash).classList.contains("panel")) activate(hash);
@@ -1658,18 +1634,10 @@ const translations = {
   "Made for":"صُنع لـ",
   "Ask Me":"اسألني",
   "VIDEO IDEAS":"أفكار فيديو",
-  "Have an idea for a video you want to see on A Hardware? Write it down here and it reaches me on Instagram.":"عندك فكرة فيديو نفسك تشوفها على A Hardware؟ اكتبها هنا وهتوصلني على الإنستجرام.",
-  "Your idea":"فكرتك",
-  "Your name (optional)":"اسمك (اختياري)",
-  "Write your idea first.":"اكتب فكرتك الأول.",
-  "Send the idea":"ابعت الفكرة",
-  "Your message gets copied, then you paste it into my Instagram messages.":"رسالتك بتتنسخ، وبعدها بتلصقها في رسايلي على الإنستجرام.",
-  "Your message is ready":"رسالتك جاهزة",
-  "Paste it in the chat and press send.":"الصقها في الشات واضغط إرسال.",
-  "Open Instagram and send":"افتح الإنستجرام وابعت",
-  "Copy the message":"انسخ الرسالة",
-  "Copied":"اتنسخت",
-  "Send it by email instead":"أو ابعتها إيميل"
+  "Got a video idea you want to see on A Hardware? Send it to me on Instagram and I'll reply.":"عندك فكرة فيديو نفسك تشوفها على A Hardware؟ ابعتلي رسالة على الإنستجرام وهرد عليك.",
+  "@adam.hassan.x · send me your idea":"@adam.hassan.x · ابعتلي فكرتك",
+  "Send the idea on Instagram":"ابعت الفكرة على الإنستجرام",
+  "Follow me there too, so no new video passes you by.":"وتابعني هناك كمان عشان ميفوتكش أي فيديو جديد."
 };
 const attributeTranslations = {
   "Back to top":"العودة إلى الأعلى",
@@ -1689,7 +1657,7 @@ const attributeTranslations = {
   "Adam Hassan profile photo":"صورة آدم حسن الشخصية",
   "A Hardware — latest video":"أحدث فيديو لـ A Hardware",
   "QR code that opens Adam Hassan's links page":"كود QR يفتح صفحة روابط آدم حسن",
-  "Video idea form":"خانة إرسال فكرة فيديو"
+  "Adam Hassan on Instagram":"آدم حسن على الإنستجرام"
 };
 let currentLang = 'en';
 const originalTextNodes = new WeakMap();
@@ -1736,7 +1704,6 @@ function setLanguage(lang){
     });
     document.title = lang === 'ar' ? 'آدم حسن | A Hardware' : 'Adam Hassan | A Hardware';
     document.getElementById('langToggle').textContent = lang === 'en' ? 'عربي' : 'English';
-    if(typeof window.askRefreshLanguage === 'function'){ try{ window.askRefreshLanguage(); }catch(e){} }
     document.body.classList.remove('language-transitioning');
     document.querySelectorAll('.reveal-on-scroll').forEach(el=>revealObserver.observe(el));
   },180);
@@ -1795,115 +1762,6 @@ window.setTimeout(function(){
     if(r.top < window.innerHeight && r.bottom > 0) el.classList.add('is-visible');
   });
 },1200);
-
-/* ==========================================================================
-   ASK ME / اسألني — video idea form
-   --------------------------------------------------------------------------
-   A static page cannot post an Instagram DM by itself, so the form does the
-   honest thing: it builds the message, copies it to the visitor's clipboard
-   and opens Adam's Instagram DM (ig.me/m/<handle>). The visitor pastes and
-   sends, so the idea arrives as a real DM from their own account. A prefilled
-   email to the business address is offered as a second route.
-   ========================================================================== */
-const ASK_IG_DM = "https://ig.me/m/adam.hassan.x";
-const ASK_EMAIL = "adamforbusiness.a@gmail.com";
-const ASK_TEXT = {
-  ar: {
-    prefix: "فكرة فيديو من الموقع",
-    anon: "من غير اسم",
-    subject: "فكرة فيديو من الموقع",
-    copied: "اتنسخت",
-    copy: "انسخ الرسالة"
-  },
-  en: {
-    prefix: "Video idea from the website",
-    anon: "no name",
-    subject: "Video idea from the website",
-    copied: "Copied",
-    copy: "Copy the message"
-  }
-};
-(function(){
-  const form = document.getElementById("askForm");
-  if(!form) return;
-  const ideaEl = document.getElementById("askIdea");
-  const nameEl = document.getElementById("askName");
-  const errorEl = document.getElementById("askError");
-  const readyEl = document.getElementById("askReady");
-  const outEl = document.getElementById("askOut");
-  const igLink = document.getElementById("askIgLink");
-  const mailLink = document.getElementById("askMailLink");
-  const copyBtn = document.getElementById("askCopy");
-  const sendBtn = document.getElementById("askSend");
-  const lang = () => (document.documentElement.lang === "ar" ? "ar" : "en");
-  const t = () => ASK_TEXT[lang()];
-
-  const compose = () => {
-    const idea = ideaEl.value.trim();
-    const name = nameEl.value.trim();
-    const body = t().prefix + ":\n\n" + idea + (name ? "\n\n— " + name : "");
-    return { idea, name, body };
-  };
-
-  const copy = (text) => {
-    const done = () => {
-      copyBtn.textContent = t().copied;
-      window.setTimeout(() => { copyBtn.textContent = t().copy; }, 2200);
-    };
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done).catch(selectOut);
-    } else {
-      selectOut();
-    }
-  };
-  const selectOut = () => {
-    try{
-      outEl.focus();
-      outEl.select();
-      outEl.setSelectionRange(0, outEl.value.length);
-      copyBtn.textContent = t().copy;
-    }catch(e){}
-  };
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if(ideaEl.value.trim().length < 3){
-      errorEl.hidden = false;
-      ideaEl.focus();
-      return;
-    }
-    errorEl.hidden = true;
-    const { idea, body } = compose();
-    outEl.value = body;
-    readyEl.hidden = false;
-    igLink.href = ASK_IG_DM;
-    mailLink.href = "mailto:" + ASK_EMAIL
-      + "?subject=" + encodeURIComponent(t().subject)
-      + "&body=" + encodeURIComponent(body);
-    copy(body);
-    readyEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    sendBtn.blur();
-  });
-
-  ideaEl.addEventListener("input", () => { if(ideaEl.value.trim().length >= 3) errorEl.hidden = true; });
-
-  copyBtn.addEventListener("click", () => {
-    if(!outEl.value) return;
-    copy(outEl.value);
-  });
-
-  /* keep the ready-message copy in the visitor's own words if they switch language */
-  window.askRefreshLanguage = () => {
-    if(!outEl.value) return;
-    const { idea, name } = compose();
-    const body = ASK_TEXT[lang()].prefix + ":\n\n" + idea + (name ? "\n\n— " + name : "");
-    outEl.value = body;
-    mailLink.href = "mailto:" + ASK_EMAIL
-      + "?subject=" + encodeURIComponent(ASK_TEXT[lang()].subject)
-      + "&body=" + encodeURIComponent(body);
-    copyBtn.textContent = ASK_TEXT[lang()].copy;
-  };
-})();
 
 </script>
 </body>
