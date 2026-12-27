@@ -937,6 +937,12 @@ body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(65,65,65,.
   .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;margin:24px 0 22px;padding:0}
   .tab{padding:10px 2px;font-size:11.5px;line-height:1.25;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+
+/* header: a real sticky bar that never lets content bleed through */
+.topline{position:sticky;transition:background-color .24s cubic-bezier(.4,0,.2,1),border-color .24s cubic-bezier(.4,0,.2,1),box-shadow .28s cubic-bezier(.4,0,.2,1)}
+.topline.pinned{pointer-events:auto;background:#fdfcf9;border-bottom-color:rgba(220,220,220,.7);box-shadow:0 10px 30px rgba(60,45,20,.07)}
+body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(184,135,45,.24);box-shadow:0 10px 30px rgba(0,0,0,.34)}
+@media(max-width:999px){.topline{position:sticky}.topline .scroll-name{display:block;font-size:15px}}
 </style>
 </head>
 <body>
@@ -1553,17 +1559,21 @@ if (youtubeDropdown) {
 }
 
 const siteHeader = document.getElementById('siteHeader');
+let headerFrame = 0;
 function updateHeader(){
-  /* solid header bar as soon as the page scrolls, and the small header name only once the big name
-     has scrolled completely out of view, so the two names can never sit on top of each other */
-  const bigName = document.querySelector('.profile h1');
-  const gone = bigName ? bigName.getBoundingClientRect().bottom < 4 : window.scrollY > 150;
-  const y = Math.max(window.scrollY || 0, (document.scrollingElement && document.scrollingElement.scrollTop) || 0);
-  /* solid bar only once the profile photo has passed the header, so it never slices the photo */
-  const avatar = document.querySelector('.profile-avatar');
-  const photoGone = avatar ? avatar.getBoundingClientRect().bottom < siteHeader.offsetHeight : y > 6;
-  siteHeader.classList.toggle('pinned', photoGone);
-  siteHeader.classList.toggle('scrolled', gone);
+  /* one layout read per frame, so scrolling stays smooth on phones */
+  if(headerFrame) return;
+  headerFrame = window.requestAnimationFrame(function(){
+    headerFrame = 0;
+    const bigName = document.querySelector('.profile h1');
+    const gone = bigName ? bigName.getBoundingClientRect().bottom < 4 : window.scrollY > 150;
+    const y = Math.max(window.scrollY || 0, (document.scrollingElement && document.scrollingElement.scrollTop) || 0);
+    /* the bar turns fully solid the moment anything can slide behind it, so no content
+       ever shows through behind the language and theme buttons; the small name still
+       waits until the big name has left the screen */
+    siteHeader.classList.toggle('pinned', y > 2);
+    siteHeader.classList.toggle('scrolled', gone);
+  });
 }
 /* catch scrolling from the window and from any inner scroller */
 document.addEventListener('scroll', updateHeader, {capture:true, passive:true});
