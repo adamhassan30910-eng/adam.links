@@ -956,6 +956,134 @@ body.dark .topline.shown{background:rgba(25,24,21,.74);border-bottom-color:rgba(
   .topline.shown{backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%);background:rgba(253,252,249,.86)}
   body.dark .topline.shown{background:rgba(25,24,21,.84)}
 }
+/* =========================================================================
+   MOTION PASS — motion only. No colour, layout or design changes.
+   Snappier easings, no blur filters, staggered reveals, real press states.
+   ========================================================================= */
+:root{
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-soft:cubic-bezier(.4,0,.2,1);
+  --ease-spring:cubic-bezier(.34,1.4,.5,1);
+  --rv-d:0ms;
+}
+
+/* ---- reveal system: opacity + translate only (cheap, no blur) ---- */
+.reveal-on-scroll{opacity:0;transform:none;filter:none;transition:none}
+.reveal-on-scroll.is-visible{opacity:1;transform:none;filter:none;animation:rvIn .52s var(--ease-out) var(--rv-d,0ms) both}
+@keyframes rvIn{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+
+/* ---- tools ---- */
+.tool-btn{transition:transform .2s var(--ease-out),background-color .22s ease,border-color .22s ease,color .2s ease,box-shadow .24s ease}
+.tool-btn:hover{transform:translateY(-1px)}
+.tool-btn:active{transform:scale(.92)}
+
+/* ---- tabs ---- */
+.tab{transition:background-color .26s ease,color .2s ease,transform .26s var(--ease-out),box-shadow .26s ease}
+.tab:hover:not(.active){transform:translateY(-1px)}
+.tab:active{transform:scale(.955)}
+.tab.active{animation:tabPop .4s var(--ease-spring) both}
+@keyframes tabPop{0%{transform:scale(.95)}55%{transform:scale(1.03)}100%{transform:scale(1)}}
+.tab:after{transition:transform .58s var(--ease-out)}
+
+/* ---- link rows ---- */
+.link-row{transition:transform .26s var(--ease-out),background-color .22s ease,border-color .22s ease,box-shadow .28s var(--ease-out)}
+.link-row:hover{padding-left:7px;padding-right:7px;transform:translateY(-1px) translateX(3px);box-shadow:0 10px 24px rgba(50,40,20,.06)}
+body[dir="rtl"] .link-row:hover{transform:translateY(-1px) translateX(-3px)}
+.link-row .link-icon,.link-row .arrow{transition:transform .28s var(--ease-out),color .22s ease,background-color .22s ease}
+.link-row:hover .link-icon{transform:scale(1.07)}
+.link-row:hover .arrow{transform:translateX(3px)}
+body[dir="rtl"] .link-row:hover .arrow{transform:translateX(-3px)}
+
+/* ---- featured video card ---- */
+.feature{transition:transform .42s var(--ease-out),box-shadow .42s var(--ease-out),background-color .4s ease}
+.feature:hover{transform:translateY(-3px)}
+.feature:before{animation:featureDrift 16s var(--ease-soft) infinite alternate}
+@keyframes featureDrift{from{translate:0 0}to{translate:-14px 10px}}
+.feature-play{transition:transform .28s var(--ease-spring),box-shadow .28s ease,background-color .24s ease}
+.feature-video-link:hover .feature-play{transform:scale(1.09)}
+
+/* ---- business ---- */
+.business-card{transition:transform .32s var(--ease-out),border-color .28s ease,box-shadow .32s var(--ease-out),background-color .3s ease}
+.business-card:hover{transform:translateY(-3px)}
+.business-subtab{transition:transform .26s var(--ease-out),border-color .24s ease,background .24s ease,box-shadow .26s ease}
+.business-subtab:hover{transform:translateY(-2px)}
+.business-subtab:active{transform:scale(.992)}
+.business-subtab-arrow{transition:transform .28s var(--ease-out)}
+.business-subtab:hover .business-subtab-arrow{transform:translateX(3px)}
+body[dir="rtl"] .business-subtab:hover .business-subtab-arrow{transform:scaleX(-1) translateX(3px)}
+
+/* ---- buttons with a light sweep ---- */
+.cta{position:relative;overflow:hidden;transition:transform .22s var(--ease-out),box-shadow .28s var(--ease-out),background-color .22s ease}
+.cta:before{content:"";position:absolute;inset:-1px;background:linear-gradient(110deg,transparent 34%,rgba(255,255,255,.26) 50%,transparent 66%);translate:-130% 0;transition:translate .6s var(--ease-out);pointer-events:none}
+.cta:hover:before{translate:130% 0}
+.cta:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(0,0,0,.13)}
+.cta:active{transform:scale(.97)}
+
+/* ---- profile: no endless bob, a calm entrance and a light hover ---- */
+.avatar{animation:none}
+.avatar.profile-avatar{transition:transform .42s var(--ease-out),box-shadow .42s ease}
+.avatar.profile-avatar:hover{transform:translateY(-2px) scale(1.012)}
+.profile{animation:profileIn .7s var(--ease-out) both}
+@keyframes profileIn{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+.social{transition:transform .28s var(--ease-spring),box-shadow .28s ease,background-color .24s ease,border-color .24s ease,color .2s ease}
+.social:hover{transform:translateY(-4px) scale(1.06)}
+.social:active{transform:scale(.94)}
+.socials{animation:socialIn .5s var(--ease-out) .1s both}
+@keyframes socialIn{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+
+/* ---- gallery ---- */
+.video-card{transition:transform .3s var(--ease-out)}
+.video-card:hover{transform:translateY(-4px)}
+.video-thumb img{transition:transform .5s var(--ease-out)}
+.video-card:hover .video-thumb img{transform:scale(1.045)}
+
+/* ---- brand words and QR ---- */
+.brand-word{transition:opacity .22s ease,color .22s ease,transform .28s var(--ease-out)}
+.brand-word:hover{transform:translateY(-1px)}
+.qr-tile{transition:transform .38s var(--ease-out),box-shadow .38s ease}
+.qr-stage:hover .qr-tile{transform:scale(1.015)}
+
+/* ---- panels: enter, then stagger the blocks inside ---- */
+.panel.active{animation:panelIn .32s var(--ease-out) both}
+@keyframes panelIn{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+.panel.just-activated > *{animation:panelChildIn .4s var(--ease-out) both}
+.panel.just-activated > *:nth-child(1){animation-delay:.02s}
+.panel.just-activated > *:nth-child(2){animation-delay:.06s}
+.panel.just-activated > *:nth-child(3){animation-delay:.1s}
+.panel.just-activated > *:nth-child(4){animation-delay:.14s}
+.panel.just-activated > *:nth-child(5){animation-delay:.18s}
+.panel.just-activated > *:nth-child(n+6){animation-delay:.22s}
+@keyframes panelChildIn{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+
+/* ---- language switch: a quick dim, no blur ---- */
+.language-transitioning .page{opacity:.35;filter:none;transform:none}
+.page{transition:opacity .14s var(--ease-soft)}
+
+/* ---- theme reveal: lighter and quicker ---- */
+body.theme-changing:after{animation:themeReveal .6s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes themeReveal{
+  0%{clip-path:circle(0 at var(--theme-x,50%) var(--theme-y,5%));opacity:.18}
+  65%{opacity:.1}
+  100%{clip-path:circle(110vmax at var(--theme-x,50%) var(--theme-y,5%));opacity:0}
+}
+
+/* ---- youtube channel menu ---- */
+.youtube-channel-menu{animation:youtubeMenuIn .3s var(--ease-out) both}
+@keyframes youtubeMenuIn{from{opacity:0;translate:0 -6px}to{opacity:1;translate:0 0}}
+.youtube-chevron{transition:transform .32s var(--ease-out),color .22s ease}
+.youtube-channel-option{transition:transform .24s var(--ease-out),border-color .22s ease,background .22s ease}
+
+/* ---- plain reveal blocks keep their theme cross-fade ---- */
+.section-head,.stats,.brand-strip,.footer,.note,.gallery{transition:background-color .3s ease,color .3s ease,border-color .3s ease}
+
+/* ---- honour reduced motion ---- */
+@media(prefers-reduced-motion:reduce){
+  .reveal-on-scroll{opacity:1!important}
+  .reveal-on-scroll.is-visible,.panel.just-activated > *{animation:none!important}
+  .tab.active{animation:none!important}
+  .cta:before{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -1599,11 +1727,18 @@ updateHeader();
 function activate(id){
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.panel===id));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
+  /* stagger the blocks of the newly opened panel, so switching tabs feels alive */
+  const nextPanel = document.getElementById(id);
+  if(nextPanel){
+    document.querySelectorAll('.panel.just-activated').forEach(p=>{ if(p!==nextPanel) p.classList.remove('just-activated'); });
+    nextPanel.classList.remove('just-activated');
+    void nextPanel.offsetWidth;
+    nextPanel.classList.add('just-activated');
+  }
   window.scrollTo({top:0,behavior:'smooth'});
   /* never let a freshly opened panel sit invisible waiting on the observer */
   window.setTimeout(()=>{
-    const panel=document.getElementById(id);
-    if(panel) panel.querySelectorAll('.reveal-on-scroll').forEach(el=>el.classList.add('is-visible'));
+    if(nextPanel) nextPanel.querySelectorAll('.reveal-on-scroll').forEach(el=>el.classList.add('is-visible'));
   },80);
 }
 function showBusinessSection(id){
@@ -1804,9 +1939,10 @@ const revealObserver = new IntersectionObserver((entries)=>{
     }
   });
 },{threshold:.12,rootMargin:'0px 0px -35px 0px'});
-document.querySelectorAll('.feature,.section-head,.link-row,.business-card,.brand-strip,.stats,.footer').forEach((el,i)=>{
+document.querySelectorAll('.feature,.section-head,.link-row,.business-card,.brand-strip,.stats,.footer,.qr-stage').forEach((el,i)=>{
   el.classList.add('reveal-on-scroll');
-  el.style.transitionDelay = (i%5)*65+'ms';
+  /* a short stagger, kept out of the hover transitions */
+  el.style.setProperty('--rv-d', (i%5)*55+'ms');
   revealObserver.observe(el);
 });
 /* Safety net: if the observer misses anything already on screen, show it. */
