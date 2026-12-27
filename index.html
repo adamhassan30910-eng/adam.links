@@ -902,7 +902,10 @@ body.dark[dir="rtl"] .brand-strip-head:after{background:linear-gradient(270deg,#
 /* ===== Ask Me / اسألني — Instagram call-to-action ===== */
 .ask-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:6px;padding:14px 26px;font-size:14.5px}
 /* keep the API-fed featured video title to two lines so the card spacing stays tight */
-#featuredTitle{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-overflow:ellipsis}
+#featuredTitle{display:block;line-height:1.26;max-height:2.52em;overflow:hidden;text-overflow:ellipsis}
+.feature-video-link .feature-content{gap:8px}
+.feature-video-link .feature-content strong{flex:none}
+.feature-video-link .feature-content small,.feature-video-link .feature-content span{flex:none;line-height:1.4}
 /* header: solid as soon as the page scrolls, name only after the big name is gone */
 .topline.pinned{background:#fdfcf9;border-bottom-color:rgba(220,220,220,.7);box-shadow:0 8px 28px rgba(0,0,0,.045)}
 body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(65,65,65,.75)}
@@ -952,8 +955,8 @@ body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(65,65,65,.
   <nav class="tabs" aria-label="Main navigation">
     <button class="tab active" data-panel="links">Links</button>
     <button class="tab" data-panel="business">Business</button>
-    <button class="tab" data-panel="about">About</button>
     <button class="tab" data-panel="ask">Ask Me</button>
+    <button class="tab" data-panel="about">About</button>
     <button class="tab" data-panel="qr">QR</button>
   </nav>
 
@@ -1029,6 +1032,12 @@ body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(65,65,65,.
     </div>
   </section>
 
+  <section class="panel" id="ask">
+    <div class="section-head"><h2>Ask Me</h2><span class="eyebrow">VIDEO IDEAS</span></div>
+    <p class="note">Got an idea, or a hardware question you want to ask me? Send me a message and I'll reply.</p>
+    <a class="cta ask-cta" href="https://www.instagram.com/adam.hassan.x?evlk=MW81OHBtaWtycDU1Zw==" target="_blank" rel="noopener noreferrer">Message me on Instagram</a>
+  </section>
+
   <section class="panel" id="about">
     <div class="section-head"><h2>About Adam</h2><span class="eyebrow">THE CREATOR</span></div>
     <div class="business-card about-card"><h3>What I do</h3><p>I’m Adam Hassan, a tech content creator based in Egypt and the founder of A Hardware. I make Arabic-language videos about PC hardware: graphics cards, keyboards, mice, audio gear and full builds, with a focus on the parts people actually buy here.</p></div>
@@ -1038,12 +1047,6 @@ body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(65,65,65,.
       <button class="cta" type="button" onclick="activate('business')">Business details</button>
     </div>
 
-  </section>
-
-  <section class="panel" id="ask">
-    <div class="section-head"><h2>Ask Me</h2><span class="eyebrow">VIDEO IDEAS</span></div>
-    <p class="note">Got an idea, or a hardware question you want to ask me? Send me a message and I'll reply.</p>
-    <a class="cta ask-cta" href="https://www.instagram.com/adam.hassan.x?evlk=MW81OHBtaWtycDU1Zw==" target="_blank" rel="noopener noreferrer">Message me on Instagram</a>
   </section>
 
   <section class="panel" id="qr">
