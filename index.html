@@ -909,6 +909,11 @@ body.dark[dir="rtl"] .brand-strip-head:after{background:linear-gradient(270deg,#
 /* header: solid as soon as the page scrolls, name only after the big name is gone */
 .topline.pinned{background:#fdfcf9;border-bottom-color:rgba(220,220,220,.7);box-shadow:0 8px 28px rgba(0,0,0,.045)}
 body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(65,65,65,.75)}
+@media(max-width:999px){
+  /* phones: the header scrolls away with the page instead of staying pinned */
+  .topline{position:static}
+  .topline .scroll-name{display:none}
+}
 /* chevron: one clean rotation, no wobble */
 .youtube-chevron{display:inline-block;line-height:1;transform-origin:50% 50%;transition:transform .3s cubic-bezier(.4,0,.2,1),color .25s ease}
 @media(min-width:1000px){
