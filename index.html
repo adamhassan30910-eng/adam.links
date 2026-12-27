@@ -902,10 +902,12 @@ body.dark[dir="rtl"] .brand-strip-head:after{background:linear-gradient(270deg,#
 /* ===== Ask Me / اسألني — Instagram call-to-action ===== */
 .ask-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:6px;padding:14px 26px;font-size:14.5px}
 /* keep the API-fed featured video title to two lines so the card spacing stays tight */
-#featuredTitle{display:block;line-height:1.26;max-height:2.52em;overflow:hidden;text-overflow:ellipsis}
-.feature-video-link .feature-content{gap:8px}
+/* featured card: no watch line, and the title sits low in the card with a small margin under it */
+#featuredCard .feature-content > span{display:none}
+#featuredTitle{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.5;max-height:none;overflow:hidden;padding-bottom:2px}
+.feature-video-link .feature-content{gap:9px}
 .feature-video-link .feature-content strong{flex:none}
-.feature-video-link .feature-content small,.feature-video-link .feature-content span{flex:none;line-height:1.4}
+.feature-video-link .feature-content small,.feature-video-link .feature-content span{flex:none;line-height:1.45}
 /* header: solid as soon as the page scrolls, name only after the big name is gone */
 .topline.pinned{background:#fdfcf9;border-bottom-color:rgba(220,220,220,.7);box-shadow:0 8px 28px rgba(0,0,0,.045)}
 body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(65,65,65,.75)}
