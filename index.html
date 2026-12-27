@@ -909,6 +909,9 @@ body.dark[dir="rtl"] .brand-strip-head:after{background:linear-gradient(270deg,#
 /* header: solid as soon as the page scrolls, name only after the big name is gone */
 .topline.pinned{background:#fdfcf9;border-bottom-color:rgba(220,220,220,.7);box-shadow:0 8px 28px rgba(0,0,0,.045)}
 body.dark .topline.pinned{background:#191815;border-bottom-color:rgba(65,65,65,.75)}
+/* breathing room under the footer so the page does not stop dead at the last line */
+.page{padding-bottom:120px}
+@media(max-width:560px){.page{padding-bottom:96px}}
 @media(max-width:999px){
   /* phones: the header scrolls away with the page instead of staying pinned */
   .topline{position:static}
