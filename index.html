@@ -1121,7 +1121,7 @@ body.dark .video-title{color:#f7f2e8}
 </div>
 <main class="page">
   <header class="topline" id="siteHeader">
-    <a class="scroll-name" href="#" data-scroll-top aria-label="Back to top">Adam Hassan</a>
+    <a class="scroll-name" data-scroll-top role="link" tabindex="0" aria-label="Back to top">Adam Hassan</a>
     <div class="tools">
       <button class="tool-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">☾</button>
       <button class="tool-btn lang-btn" id="langToggle" aria-label="Switch language">عربي</button>
@@ -1975,25 +1975,76 @@ window.setTimeout(function(){
 
 </script>
 <script>
-/* Keep the page's own URL untouched.
-   A "#" href rewrites the document URL and pushes a history entry; inside an
-   in-app browser that history entry is the document the app loaded, and going
-   back to it can fail. So no "#" link is allowed to navigate: the one that
-   scrolls to the top does it in JS, and any placeholder link is inert until it
-   has a real address. */
-document.addEventListener("click", function(event){
-  var node = event.target;
-  var anchor = node && node.closest ? node.closest("a") : null;
-  if(!anchor) return;
-  var href = anchor.getAttribute("href");
-  if(href === null || href === "" || href === "#" || href.charAt(0) === "#"){
-    event.preventDefault();
-    if(anchor.hasAttribute("data-scroll-top")){
-      try{ window.scrollTo({top:0, behavior:"smooth"}); }
-      catch(err){ window.scrollTo(0,0); }
+/* The page keeps ONE unchanging address.
+   Nothing here writes to the URL: no pushState, no replaceState, no hash, no
+   navigation of our own document. Tab switching and "back to top" are pure JS.
+   A "#" href would rewrite the address and push a history entry, and inside an
+   in-app browser that entry is the document the app loaded, so going back can
+   land on a copy that no longer exists. So no anchor is allowed to point at
+   "#", and outbound links ask for a separate window so this document is never
+   replaced. */
+(function(){
+  "use strict";
+
+  function topOfPage(){
+    try{ window.scrollTo({top:0, behavior:"smooth"}); }
+    catch(err){ window.scrollTo(0,0); }
+  }
+
+  /* any placeholder left without a real address can never navigate */
+  function defuse(){
+    var anchors = document.querySelectorAll('a[href="#"], a[href=""], a[href^="javascript:"]');
+    for(var i=0;i<anchors.length;i++){
+      if(!anchors[i].hasAttribute("data-scroll-top")) anchors[i].removeAttribute("href");
     }
   }
-}, false);
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", defuse);
+  } else {
+    defuse();
+  }
+
+  document.addEventListener("click", function(event){
+    var node = event.target;
+    var anchor = node && node.closest ? node.closest("a") : null;
+    if(!anchor) return;
+
+    if(anchor.hasAttribute("data-scroll-top")){
+      event.preventDefault();
+      topOfPage();
+      return;
+    }
+
+    var href = anchor.getAttribute("href");
+    if(href === null || href === "" || href === "#" || href.charAt(0) === "#"){
+      event.preventDefault();
+      return;
+    }
+    if(/^(mailto|tel|sms|whatsapp):/i.test(href)) return;      /* let the app hand these off */
+    if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if(typeof event.button === "number" && event.button !== 0) return;
+    if(!/^https?:/i.test(href)) return;
+
+    /* ask for a separate window first, so this document stays in place */
+    event.preventDefault();
+    var opened = null;
+    try{ opened = window.open(href, "_blank"); }catch(err){ opened = null; }
+    if(opened){
+      try{ opened.opener = null; }catch(err){}
+    } else {
+      window.location.href = href;
+    }
+  }, false);
+
+  document.addEventListener("keydown", function(event){
+    var node = event.target;
+    var anchor = node && node.closest ? node.closest("[data-scroll-top]") : null;
+    if(anchor && (event.key === "Enter" || event.key === " ")){
+      event.preventDefault();
+      topOfPage();
+    }
+  }, false);
+})();
 </script>
 </body>
 </html>
