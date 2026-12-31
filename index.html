@@ -1157,15 +1157,15 @@ body.dark .video-title{color:#f7f2e8}
 
   <section class="panel active" id="links">
     <a class="feature feature-video feature-video-link" id="featuredCard"
-       href="https://www.youtube.com/watch?v=CZDr06D190c"
+       href="https://www.youtube.com/watch?v=sSnnJm1OCz4"
        target="_blank" rel="noopener noreferrer"
-       aria-label="Watch the latest A Hardware video on YouTube">
+       aria-label="Watch the latest video on YouTube">
       <img class="feature-video-thumb" id="featuredThumb"
-           src="assets/image-2.webp"
+           src="https://i.ytimg.com/vi/sSnnJm1OCz4/maxresdefault.jpg"
            alt="A Hardware — latest video"
            loading="lazy">
       <span class="feature-play" aria-hidden="true">▶</span>
-      <span class="feature-content"><small>LATEST VIDEO</small><strong id="featuredTitle">ليش في كيبوردات كتيير غاليه؟!🔥</strong><span>Watch on YouTube ↗</span></span>
+      <span class="feature-content"><small>LATEST VIDEO</small><strong id="featuredTitle">ازاي جمعت تجميعتي من الصفر؟ | قصه كفاح 🔥</strong><span>Watch on YouTube ↗</span></span>
     </a>
     <div class="section-head"><h2>Find me online</h2><span class="eyebrow">MY PLATFORMS</span></div>
     <div class="link-list">
@@ -1260,21 +1260,33 @@ body.dark .video-title{color:#f7f2e8}
 <script>
 
 /* ==========================================================================
-   FEATURED VIDEO — AUTO-UPDATE TO THE LATEST LONG VIDEO
+   FEATURED VIDEO — THE NEWEST VIDEO ACROSS ALL THREE CHANNELS
    --------------------------------------------------------------------------
-   Paste your YouTube Data API v3 key between the quotes on the next line and
-   the card above will always show your newest LONG video (shorts are skipped).
-   Leave it empty and the card simply keeps showing the video set below.
+   The card above shows the most recently published long video from every
+   channel in YT_CHANNELS, whichever one was published last. It re-checks on a
+   10-minute timer (FEATURED_CACHE_MS) and every request is cache-busted, so a
+   new upload, a changed title or a changed thumbnail shows up on its own.
+   Nothing in this file has to be edited again when he publishes.
 
-   How to get a key (2 minutes):
-   console.cloud.google.com -> new project -> enable "YouTube Data API v3"
-   -> Credentials -> Create credentials -> API key. You can restrict the key
-   to your GitHub Pages address so nobody else can use it.
+   Quota: one refresh costs 5 units - channels.list 1 for all three channels,
+   playlistItems 1 per channel, videos.list 1 for every candidate. At a
+   10-minute cache that is nowhere near the 10,000 units a day the key gets.
+   search.list is never used (it costs 100 units a call).
+
+   If YouTube cannot be reached the card keeps the last video it showed, and
+   before anything is cached it keeps the video in FEATURED_FALLBACK.
    ========================================================================== */
 const YT_API_KEY = "AIzaSyAyy6nUp4F13TUvzsTOW_2eYIRLIrR_E04"; /* restrict this key to adamhassan30910-eng.github.io in Google Cloud Console */
-const YT_CHANNEL_ID = "UCqtenxu6OfFK3LvNO0wm0yQ";     /* A Hardware channel */
-const MIN_LONG_SECONDS = 180;                         /* his Shorts can run up to ~3 min, so anything shorter stays out of the video slots */
-const MAX_LONG_SECONDS = 1800;                        /* 30 min and up = an archived livestream, not a video */
+const YT_CHANNELS = [
+  { id: "UCqtenxu6OfFK3LvNO0wm0yQ", name: "A Hardware" },      /* youtube.com/@a.hardware */
+  { id: "UCVuEAvTCsFoLEDDdvzqx1cg", name: "Adam BK Plays" },   /* youtube.com/@adambkplays */
+  { id: "UC1YrujIeFcpOKPk0zm8H0sw", name: "Adam BK" }          /* youtube.com/@its.adambk - empty for now */
+];
+const YT_CHANNEL_ID = YT_CHANNELS[0].id;   /* the gallery under the card still shows A Hardware only */
+const MIN_LONG_SECONDS = 180;              /* his Shorts can run up to ~3 min, so anything shorter stays out of the video slots */
+const MAX_LONG_SECONDS = 1800;             /* 30 min and up = an archived livestream, not a video */
+const FEATURED_MAX_SECONDS = 4 * 60 * 60;  /* ...except the card: a long gaming/RP episode is still his newest video */
+const FEATURED_CANDIDATES = 5;             /* newest few per channel, so a Short on top does not hide the long video under it */
 const isLiveEntry = v => {
   const s = (v && v.snippet) || {};
   if(s.liveBroadcastContent === 'live' || s.liveBroadcastContent === 'upcoming') return true;
@@ -1282,19 +1294,28 @@ const isLiveEntry = v => {
   return /لايف|سهرة|بث\s*مباشر|\blive\b/i.test(s.title || '');
 };
 
-/* Shown when there is no key yet, or when YouTube can't be reached. */
+/* Shown when nothing is cached yet and YouTube cannot be reached. */
 const FEATURED_FALLBACK = {
-  id: "CZDr06D190c",
-  title: "ليش في كيبوردات كتيير غاليه؟!🔥",
-  thumb: "https://i.ytimg.com/vi/CZDr06D190c/maxresdefault.jpg"
+  id: "sSnnJm1OCz4",
+  title: "ازاي جمعت تجميعتي من الصفر؟ | قصه كفاح 🔥",
+  thumb: "https://i.ytimg.com/vi/sSnnJm1OCz4/maxresdefault.jpg",
+  at: 0
 };
 
 const featuredCard = document.getElementById("featuredCard");
 const featuredThumb = document.getElementById("featuredThumb");
 const featuredTitle = document.getElementById("featuredTitle");
-const LOCAL_THUMB = "assets/image-2.webp";
 const FEATURED_CACHE_KEY = "ah_featured_video_v1";
-const FEATURED_CACHE_MS = 30 * 60 * 1000;
+const FEATURED_CACHE_MS = 10 * 60 * 1000;   /* 10 minutes: long enough to spare the quota, short enough that a new title or thumbnail lands on its own */
+
+/* YouTube serves a thumbnail from a fixed address per video, so a changed
+   thumbnail would otherwise sit in the visitor's cache. Stamping the address
+   with the refresh time makes the browser ask again on every refresh. */
+function thumbUrl(url, stamp){
+  if(!url) return "";
+  const sep = url.indexOf("?") >= 0 ? "&" : "?";
+  return url + sep + "v=" + Math.floor((stamp || 0) / 60000);
+}
 
 function showFeatured(video){
   if(!featuredCard || !video || !video.id) return;
@@ -1310,8 +1331,11 @@ function showFeatured(video){
     }catch(e){ /* not initialised yet - nothing to sync */ }
   }
   if(featuredThumb && video.thumb){
-    featuredThumb.onerror = function(){ this.onerror = null; this.src = LOCAL_THUMB; };
-    featuredThumb.src = video.thumb;
+    /* a broken thumbnail leaves the card's own dark background, never an
+       older video's picture */
+    featuredThumb.onerror = function(){ this.onerror = null; this.style.opacity = "0"; };
+    featuredThumb.style.opacity = "";
+    featuredThumb.src = thumbUrl(video.thumb, video.at);
   }
 }
 
@@ -1372,47 +1396,84 @@ function updateYouTubeStat(count){
   if(el && text) el.textContent = text;
 }
 
-/* 1) YouTube Data API v3: channel -> uploads playlist -> durations -> newest long */
-async function latestLongVideoFromApi(){
+function fetchWithTimeout(url, ms, cacheMode){
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = setTimeout(() => { if(controller) controller.abort(); }, ms);
+  const options = controller ? {signal: controller.signal} : {};
+  if(cacheMode) options.cache = cacheMode;   /* "no-store": never answer from the browser's own copy */
+  return fetch(url, options).finally(() => clearTimeout(timer));
+}
+
+/* 1) YouTube Data API v3: all three channels -> uploads playlists -> newest
+      few uploads each -> durations -> the newest long video wins. */
+async function latestVideoAcrossChannels(){
   const key = (YT_API_KEY || "").trim();
   if(!key) return null;
   const base = "https://www.googleapis.com/youtube/v3/";
   const k = "&key=" + encodeURIComponent(key);
+  /* a timestamp on every call keeps Google's edge cache from answering with
+     an older title or thumbnail */
+  const bust = "&_=" + Date.now();
 
-  const chRes = await fetch(base + "channels?part=contentDetails,statistics&id=" + encodeURIComponent(YT_CHANNEL_ID) + k);
+  const chRes = await fetchWithTimeout(base + "channels?part=contentDetails,statistics&id=" + encodeURIComponent(YT_CHANNELS.map(c => c.id).join(",")) + k + bust, 8000, "no-store");
   if(!chRes.ok) throw new Error("channels " + chRes.status);
-  const channel = ((await chRes.json()).items || [])[0];
-  if(!channel) throw new Error("channel not found");
-  if(channel.statistics) updateYouTubeStat(channel.statistics.subscriberCount);
+  const uploads = new Map();
+  ((await chRes.json()).items || []).forEach(ch => {
+    const playlist = ch.contentDetails && ch.contentDetails.relatedPlaylists && ch.contentDetails.relatedPlaylists.uploads;
+    if(playlist) uploads.set(ch.id, playlist);
+    if(ch.id === YT_CHANNEL_ID && ch.statistics) updateYouTubeStat(ch.statistics.subscriberCount);
+  });
+  if(!uploads.size) throw new Error("no uploads playlists");
 
-  const uploads = channel.contentDetails && channel.contentDetails.relatedPlaylists && channel.contentDetails.relatedPlaylists.uploads;
-  if(!uploads) throw new Error("no uploads playlist");
+  const candidates = [];
+  for(const channel of YT_CHANNELS){
+    const playlistId = uploads.get(channel.id);
+    if(!playlistId) continue;   /* channel missing - skip it */
+    try{
+      const res = await fetchWithTimeout(base + "playlistItems?part=snippet,contentDetails&maxResults=" + FEATURED_CANDIDATES + "&playlistId=" + encodeURIComponent(playlistId) + k + bust, 8000, "no-store");
+      if(!res.ok) continue;     /* a channel with no videos has no uploads playlist to read - skip it */
+      ((await res.json()).items || []).forEach(item => {
+        const id = item.contentDetails && item.contentDetails.videoId;
+        if(!id) return;
+        const snippet = item.snippet || {};
+        candidates.push({
+          id: id,
+          publishedAt: snippet.publishedAt || "",
+          title: snippet.title || "",
+          thumb: bestThumb(snippet.thumbnails)
+        });
+      });
+    }catch(e){ /* one channel failing must not empty the card */ }
+  }
+  if(!candidates.length) return null;
 
-  const plRes = await fetch(base + "playlistItems?part=contentDetails&maxResults=25&playlistId=" + encodeURIComponent(uploads) + k);
-  if(!plRes.ok) throw new Error("playlistItems " + plRes.status);
-  const ids = ((await plRes.json()).items || [])
-    .map(item => item.contentDetails && item.contentDetails.videoId)
-    .filter(Boolean);
-  if(!ids.length) return null;
-
-  const vRes = await fetch(base + "videos?part=contentDetails,snippet,liveStreamingDetails&id=" + ids.join(",") + k);
+  const vRes = await fetchWithTimeout(base + "videos?part=contentDetails,snippet,liveStreamingDetails&id=" + encodeURIComponent(candidates.map(c => c.id).join(",")) + k + bust, 8000, "no-store");
   if(!vRes.ok) throw new Error("videos " + vRes.status);
-  const items = (await vRes.json()).items || [];
-  const position = new Map(ids.map((id, i) => [id, i]));
-  const long = items
-    .filter(v => { const d = isoDurationToSeconds(v.contentDetails && v.contentDetails.duration); return d > MIN_LONG_SECONDS && d < MAX_LONG_SECONDS && !isLiveEntry(v); })
-    .sort((a, b) => (position.get(a.id) || 0) - (position.get(b.id) || 0))[0];
-  if(!long) return null;
+  const byId = new Map(((await vRes.json()).items || []).map(v => [v.id, v]));
 
+  const newest = candidates
+    .filter(c => {
+      const v = byId.get(c.id);
+      if(!v) return false;
+      const seconds = isoDurationToSeconds(v.contentDetails && v.contentDetails.duration);
+      return seconds > MIN_LONG_SECONDS && seconds < FEATURED_MAX_SECONDS && !isLiveEntry(v);
+    })
+    .sort((a, b) => Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0))[0];
+  if(!newest) return null;
+
+  const full = byId.get(newest.id);
+  const snippet = (full && full.snippet) || {};
   return {
-    id: long.id,
-    title: (long.snippet && long.snippet.title) || "",
-    thumb: bestThumb(long.snippet && long.snippet.thumbnails)
+    id: newest.id,
+    title: snippet.title || newest.title,
+    thumb: bestThumb(snippet.thumbnails) || newest.thumb,
+    at: Date.now()
   };
 }
 
-/* 2) Channel RSS feed (no key needed). Shorts are filtered out by checking each
-      video's original-aspect thumbnail, which is portrait for Shorts. */
+/* 2) Channel RSS feed (no key needed), same three channels. Shorts are
+      filtered out by checking each video's original-aspect thumbnail, which
+      is portrait for Shorts. */
 function looksLikeShort(videoId){
   return new Promise(resolve => {
     const img = new Image();
@@ -1425,15 +1486,8 @@ function looksLikeShort(videoId){
   });
 }
 
-function fetchWithTimeout(url, ms){
-  const controller = typeof AbortController === "function" ? new AbortController() : null;
-  const timer = setTimeout(() => { if(controller) controller.abort(); }, ms);
-  return fetch(url, controller ? {signal: controller.signal} : undefined)
-    .finally(() => clearTimeout(timer));
-}
-
-async function fetchChannelFeed(){
-  const feedUrl = "https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(YT_CHANNEL_ID);
+async function fetchChannelFeed(channelId){
+  const feedUrl = "https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(channelId);
   try{
     const direct = await fetchWithTimeout(feedUrl, 6000);
     if(direct.ok) return await direct.text();
@@ -1441,49 +1495,57 @@ async function fetchChannelFeed(){
   /* YouTube's feed has no CORS header, so a plain static page cannot read it
      directly. This small public relay adds that header; it only ever sees the
      public channel id, and if it is slow or down the card keeps its video. */
-  const relay = "https://api.allorigins.win/get?url=" + encodeURIComponent(feedUrl);
-  const res = await fetchWithTimeout(relay, 8000);
+  const relay = "https://api.allorigins.win/get?url=" + encodeURIComponent(feedUrl) + "&_=" + Date.now();
+  const res = await fetchWithTimeout(relay, 8000, "no-store");
   if(!res.ok) throw new Error("rss relay " + res.status);
   const data = await res.json();
   if(!data || !data.contents) throw new Error("rss relay empty");
   return data.contents;
 }
 
-async function latestLongVideoFromRss(){
-  const xmlText = await fetchChannelFeed();
-  const xml = new DOMParser().parseFromString(xmlText, "text/xml");
-  const entries = Array.prototype.slice.call(xml.getElementsByTagName("entry"), 0, 8);
-  for(const entry of entries){
-    const idNode = entry.getElementsByTagName("yt:videoId")[0];
-    const titleNode = entry.getElementsByTagName("title")[0];
-    if(!idNode) continue;
-    const id = idNode.textContent.trim();
-    if(!id) continue;
-    if(await looksLikeShort(id)) continue;
+async function latestVideoFromRss(){
+  const entries = [];
+  for(const channel of YT_CHANNELS){
+    try{
+      const xml = new DOMParser().parseFromString(await fetchChannelFeed(channel.id), "text/xml");
+      Array.prototype.slice.call(xml.getElementsByTagName("entry"), 0, 5).forEach(entry => {
+        const idNode = entry.getElementsByTagName("yt:videoId")[0];
+        if(!idNode || !idNode.textContent.trim()) return;
+        const titleNode = entry.getElementsByTagName("title")[0];
+        const dateNode = entry.getElementsByTagName("published")[0];
+        entries.push({
+          id: idNode.textContent.trim(),
+          title: titleNode ? titleNode.textContent : "",
+          publishedAt: dateNode ? dateNode.textContent : ""
+        });
+      });
+    }catch(e){ /* this channel's feed is down - try the next one */ }
+  }
+  entries.sort((a, b) => Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0));
+  for(const entry of entries.slice(0, 8)){
+    if(await looksLikeShort(entry.id)) continue;
     return {
-      id: id,
-      title: titleNode ? titleNode.textContent : "",
-      thumb: "https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg"
+      id: entry.id,
+      title: entry.title,
+      thumb: "https://i.ytimg.com/vi/" + entry.id + "/maxresdefault.jpg",
+      at: Date.now()
     };
   }
   return null;
 }
 
-async function initFeatured(){
-  if(!featuredCard) return;
-  const cached = readFeaturedCache();
-  showFeatured(cached || FEATURED_FALLBACK);   /* correct content before any request */
-  if(cached && cacheIsFresh()) return;         /* recent enough - skip the network */
-
+async function refreshFeatured(force){
+  if(!featuredCard) return null;
+  if(!force && cacheIsFresh()) return null;
   let fresh = null;
   try{
-    fresh = await latestLongVideoFromApi();
+    fresh = await latestVideoAcrossChannels();
   }catch(err){
     console.warn("Featured video: API unavailable -", err && err.message);
   }
   if(!fresh){
     try{
-      fresh = await latestLongVideoFromRss();
+      fresh = await latestVideoFromRss();
     }catch(err){
       /* Offline, or the relay is down: the card keeps what it already shows. */
       console.warn("Featured video: feed unavailable -", err && err.message);
@@ -1493,6 +1555,18 @@ async function initFeatured(){
     showFeatured(fresh);
     writeFeaturedCache(fresh);
   }
+  return fresh;
+}
+
+function initFeatured(){
+  if(!featuredCard) return Promise.resolve();
+  showFeatured(readFeaturedCache() || FEATURED_FALLBACK);   /* correct content before any request */
+  const first = cacheIsFresh() ? Promise.resolve() : refreshFeatured(false);
+  /* while the tab stays open, look again on the same 10-minute timer */
+  window.setInterval(function(){
+    if(document.visibilityState === "visible") refreshFeatured(false);
+  }, FEATURED_CACHE_MS);
+  return first;
 }
 
 initFeatured().then(initVideoGallery).catch(function(err){
