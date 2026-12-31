@@ -1262,8 +1262,8 @@ body.dark .video-title{color:#f7f2e8}
 /* ==========================================================================
    FEATURED VIDEO — THE NEWEST VIDEO ACROSS ALL THREE CHANNELS
    --------------------------------------------------------------------------
-   The card above shows the most recently published video from every channel
-   in YT_CHANNELS - Shorts included - whichever one was published last. It re-checks on a
+   The card above shows the most recently published long video from every
+   channel in YT_CHANNELS, whichever one was published last. It re-checks on a
    10-minute timer (FEATURED_CACHE_MS) and every request is cache-busted, so a
    new upload, a changed title or a changed thumbnail shows up on its own.
    Nothing in this file has to be edited again when he publishes.
@@ -1285,7 +1285,8 @@ const YT_CHANNELS = [
 const YT_CHANNEL_ID = YT_CHANNELS[0].id;   /* the gallery under the card still shows A Hardware only */
 const MIN_LONG_SECONDS = 180;              /* his Shorts can run up to ~3 min, so anything shorter stays out of the video slots */
 const MAX_LONG_SECONDS = 1800;             /* 30 min and up = an archived livestream, not a video */
-const FEATURED_CANDIDATES = 5;             /* newest few per channel, in case the top one is a scheduled premiere */
+const FEATURED_MAX_SECONDS = 4 * 60 * 60;  /* ...except the card: a long gaming/RP episode is still his newest video */
+const FEATURED_CANDIDATES = 5;             /* newest few per channel, so a Short on top does not hide the long video under it */
 const isLiveEntry = v => {
   const s = (v && v.snippet) || {};
   if(s.liveBroadcastContent === 'live' || s.liveBroadcastContent === 'upcoming') return true;
@@ -1450,12 +1451,12 @@ async function latestVideoAcrossChannels(){
   if(!vRes.ok) throw new Error("videos " + vRes.status);
   const byId = new Map(((await vRes.json()).items || []).map(v => [v.id, v]));
 
-  /* Shorts, long videos and gaming episodes all qualify; only live and
-     scheduled/upcoming entries are skipped. */
   const newest = candidates
     .filter(c => {
       const v = byId.get(c.id);
-      return !!v && !isLiveEntry(v);
+      if(!v) return false;
+      const seconds = isoDurationToSeconds(v.contentDetails && v.contentDetails.duration);
+      return seconds > MIN_LONG_SECONDS && seconds < FEATURED_MAX_SECONDS && !isLiveEntry(v);
     })
     .sort((a, b) => Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0))[0];
   if(!newest) return null;
@@ -1470,9 +1471,20 @@ async function latestVideoAcrossChannels(){
   };
 }
 
-/* 2) Channel RSS feed (no key needed), same three channels, newest entry
-      across all three. */
-
+/* 2) Channel RSS feed (no key needed), same three channels. Shorts are
+      filtered out by checking each video's original-aspect thumbnail, which
+      is portrait for Shorts. */
+function looksLikeShort(videoId){
+  return new Promise(resolve => {
+    const img = new Image();
+    let settled = false;
+    const finish = value => { if(!settled){ settled = true; resolve(value); } };
+    img.onload = () => finish(img.naturalHeight > img.naturalWidth);
+    img.onerror = () => finish(false);
+    img.src = "https://i.ytimg.com/vi/" + videoId + "/oar2.jpg";
+    setTimeout(() => finish(false), 4000);
+  });
+}
 
 async function fetchChannelFeed(channelId){
   const feedUrl = "https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(channelId);
@@ -1510,14 +1522,16 @@ async function latestVideoFromRss(){
     }catch(e){ /* this channel's feed is down - try the next one */ }
   }
   entries.sort((a, b) => Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0));
-  const newestEntry = entries[0];
-  if(!newestEntry) return null;
-  return {
-    id: newestEntry.id,
-    title: newestEntry.title,
-    thumb: "https://i.ytimg.com/vi/" + newestEntry.id + "/maxresdefault.jpg",
-    at: Date.now()
-  };
+  for(const entry of entries.slice(0, 8)){
+    if(await looksLikeShort(entry.id)) continue;
+    return {
+      id: entry.id,
+      title: entry.title,
+      thumb: "https://i.ytimg.com/vi/" + entry.id + "/maxresdefault.jpg",
+      at: Date.now()
+    };
+  }
+  return null;
 }
 
 async function refreshFeatured(force){
